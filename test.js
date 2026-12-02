@@ -16,3 +16,17 @@ test('bad lines name the line', () => {
   for (const l of ['a,1,active,0', 'a,x,active,0,1', 'a,1,resting,0,1', 'a,1,paused,,1', 'a,1,active,0.5,1', 'a,-1,active,0,1']) A.throws(() => P.parse('# c\n' + l), /line 2/, l);
 });
 test('zero hours and reversed weeks', () => { A.throws(() => P.plan(1, P.parse('a,0,active,0,1'), 2)); A.throws(() => P.plan(1, P.parse('a,1,active,2,1'), 2)); });
+const say = (cap, text, want, s, e) => P.advise(P.plan(cap * 60, P.parse(text), 12), want * 60, s, e);
+test('advice: returning client first, full diary later', () => {
+  const r = say(10, 'P,9,paused,1,0\nA,10,active,3,3', 2, 0, 3);
+  A.deepEqual([r.safe, r.free, r.level], [1, 3, 'bad']);
+  A.match(r.answer, /Returning clients need the time in week 1\. In week 3 the diary itself is too full/);
+  A.equal(r.more, 'A shorter promise works: week 0 to 0.');
+});
+test('advice: full diary only still offers the shorter promise', () => {
+  const r = say(10, 'A,10,active,3,3', 2, 0, 5);
+  A.equal(r.answer, 'No. The diary is already too full in week 3.'); A.equal(r.more, 'A shorter promise works: week 0 to 2.');
+});
+test('advice: shorter promise warns about clients without a date', () => A.match(say(10, 'P,9,paused,4,0\nQ,9,paused,?,0', 2, 0, 5).more, /week 0 to 3\. Clients without a date could still need the time from week 0/));
+test('advice: yes, and yes unless', () => { A.equal(say(10, 'A,2,active,0,9', 2, 0, 5).level, 'ok'); A.equal(say(10, 'Q,9,paused,?,0', 2, 0, 5).level, 'mid'); });
+test('advice: conflict in the first week leaves no shorter promise', () => A.equal(say(10, 'A,10,active,0,3', 2, 0, 3).more, ''));

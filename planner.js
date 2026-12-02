@@ -42,6 +42,26 @@
     return null;
   }
 
+  // What the page says. safe <= free, so the first unsafe week is never later than the first full week.
+  function advise(rows, minutes, start, end) {
+    const at = (level) => firstConflict(rows, minutes, start, end, level);
+    const free = at('free'), safe = at('safe'), worst = at('worst');
+    const out = { free, safe, worst, level: 'ok', answer: 'Yes. It fits even if all paused clients return.', more: '' };
+    if (safe !== null) {
+      out.level = 'bad';
+      if (free === safe) out.answer = 'No. The diary is already too full in week ' + free + '.';
+      else {
+        out.answer = 'Careful. Returning clients need the time in week ' + safe + '.';
+        out.answer += free === null ? ' The diary itself looks free.' : ' In week ' + free + ' the diary itself is too full.';
+      }
+      if (safe > start) {
+        out.more = 'A shorter promise works: week ' + start + ' to ' + (safe - 1) + '.';
+        if (worst < safe) out.more += ' Clients without a date could still need the time from week ' + worst + '.';
+      }
+    } else if (worst !== null) { out.level = 'mid'; out.answer = 'Yes, unless clients without a date return by week ' + worst + '.'; }
+    return out;
+  }
+
   // Lines: "ref, hours, active, start, end"  or  "ref, hours, paused, due|?, lead"
   function parse(text) {
     const out = [];
@@ -60,6 +80,6 @@
     return out;
   }
 
-  const api = { plan, firstConflict, parse };
+  const api = { plan, firstConflict, advise, parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Planner = api;
 })(typeof window === 'undefined' ? globalThis : window);

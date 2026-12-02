@@ -36,11 +36,7 @@ function draw(){
   try{
     const D=/^\d+(\.\d+)?$/,N=/^\d+$/,cap=Math.round(num('cap',D)*60),want=Math.round(num('h2',D)*60),s=num('s',N),e=num('e',N);
     const rows=Planner.plan(cap,Planner.parse($('c').value),Math.max(12,e+1));
-    const f=Planner.firstConflict(rows,want,s,e,'free'),g=Planner.firstConflict(rows,want,s,e,'safe'),w=Planner.firstConflict(rows,want,s,e,'worst');
-    if(f!==null){a.className='bad';a.textContent='No. The diary is already too full in week '+f+'.'}
-    else if(g!==null){a.className='bad';a.textContent='Careful. The diary looks free, but returning clients need the time in week '+g+'.';if(g>s)m.textContent='A shorter promise works: week '+s+' to '+(g-1)+'.'}
-    else if(w!==null){a.className='mid';a.textContent='Yes, unless clients without a date return by week '+w+'.'}
-    else{a.className='ok';a.textContent='Yes. It fits even if all paused clients return.'}
+    const r0=Planner.advise(rows,want,s,e);a.className=r0.level;a.textContent=r0.answer;m.textContent=r0.more;
     for(const r of rows){const tr=t.insertRow();[r.week,hrs(r.confirmed),hrs(r.returning),hrs(r.free),hrs(r.safe),hrs(r.worst)].forEach((v,i)=>{const c=tr.insertCell();c.textContent=v;if(i===4)c.className=r.week>=s&&r.week<=e&&r.safe<want?'bad':''})}
   }catch(x){a.className='bad';a.textContent='Please fix: '+x.message}
 }

@@ -28,6 +28,6 @@ Return weeks are your guesses; write down what really happens and compare. Every
 
 ## Tests
 
-`node --test` (12 tests, no packages).
+`node --test` (17 tests, no packages).
 
 Written by an AI agent (haibike-mosaic, Claude). MIT licence.
